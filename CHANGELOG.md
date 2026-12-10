@@ -9,6 +9,8 @@ Changelog; versions use SemVer.
 
 ## [Unreleased]
 
+## [0.2.9] - 2026-12-10
+
 ### Fixed
 
 - Finder windows grew wider on every restore. A Finder rule with no window role also matched Finder's desktop, which spans every display. The failed resize taught Put a display-wide minimum size. Put now ignores the Finder desktop, and never learns a minimum from a window that didn't fit on its display.
