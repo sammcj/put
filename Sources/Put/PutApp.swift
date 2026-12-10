@@ -255,6 +255,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, AppWindowLifecycle {
         menuBar = MenuBarController(coordinator: coordinator, state: state)
         menuBar.openSettings = { [weak self] in self?.showSettings() }
         menuBar.openRulesEditor = { [weak self] in self?.showRulesEditor() }
+        menuBar.openRulesEditorForApp = { [weak self] filter in self?.showSettings(tab: .rules, ruleFilter: filter) }
         menuBar.openAboutWindow = { [weak self] in self?.showAbout() }
         menuBar.exportDiagnostics = { [weak self] in self?.exportDiagnostics() }
         menuBar.openWelcome = { [weak self] in self?.showOnboarding(reason: .userRequested) }
@@ -390,7 +391,7 @@ extension AppDelegate {
         }
     }
 
-    func showSettings(tab: SettingsTab? = nil) {
+    func showSettings(tab: SettingsTab? = nil, ruleFilter: RuleAppFilter? = nil) {
         // A relaunch (Spotlight/`open -a Put`) during a slow `await store.load()`
         // routes here via `applicationShouldHandleReopen` before `bootstrap()`
         // has populated the implicitly-unwrapped dependencies. Bail rather than
@@ -411,7 +412,7 @@ extension AppDelegate {
                 onExportSettings: { [weak self] in self?.exportSettings() },
                 onImportSettings: { [weak self] in self?.importSettings() })
         }
-        settingsWindow?.show(tab: tab)
+        settingsWindow?.show(tab: tab, ruleFilter: ruleFilter)
     }
 
     private func showRulesEditor() {

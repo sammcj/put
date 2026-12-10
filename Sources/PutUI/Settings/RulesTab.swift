@@ -8,6 +8,7 @@ struct RulesTab: View {
     @Bindable var state: AppState
     let persister: ConfigPersister
     let coordinator: ActionCoordinator
+    let navigation: SettingsNavigation
 
     @State private var selectedRuleID: Rule.ID?
     /// Per-rule regex compile failure message, keyed by rule ID. Cleared when
@@ -28,7 +29,12 @@ struct RulesTab: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding()
-        .onAppear { refreshDisplays() }
+        .onAppear {
+            refreshDisplays()
+            selectWithinFilter()
+        }
+        .onChange(of: navigation.ruleFilter) { selectWithinFilter() }
+        .onChange(of: state.config.activeLayoutID) { selectWithinFilter() }
         // Keep `connectedDisplays` in sync with real hardware so the rule
         // preview reflects the current arrangement without needing the tab to
         // be re-opened.
@@ -57,10 +63,11 @@ struct RulesTab: View {
     private var rulesList: some View {
         VStack(alignment: .leading, spacing: 0) {
             layoutPicker
+            filterChip
             header
 
             List(selection: $selectedRuleID) {
-                ForEach(sortedRules(), id: \.id) { rule in
+                ForEach(visibleRules(), id: \.id) { rule in
                     HStack(spacing: 6) {
                         Text(primaryLabel(for: rule))
                             .lineLimit(1)
@@ -82,6 +89,34 @@ struct RulesTab: View {
                 ruleIDPendingDeletion = id
                 return .handled
             }
+        }
+    }
+
+    /// Shown while the list is narrowed to one app. Dismissing it lists every
+    /// rule again; the count points at the app's rules the active layout hides.
+    @ViewBuilder private var filterChip: some View {
+        if let filter = navigation.ruleFilter {
+            HStack(spacing: 6) {
+                Label("\(filter.appName) only", systemImage: "line.3.horizontal.decrease.circle")
+                let elsewhere = filter.countElsewhere(
+                    layouts: state.config.layouts,
+                    activeLayoutID: state.config.activeLayoutID)
+                if elsewhere > 0 {
+                    Text("\(elsewhere) more in other layouts")
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+                Button {
+                    navigation.ruleFilter = nil
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                }
+                .buttonStyle(.borderless)
+                .help("Show all rules")
+            }
+            .font(.callout)
+            .lineLimit(1)
+            .padding(.bottom, 6)
         }
     }
 
@@ -172,6 +207,12 @@ struct RulesTab: View {
                     validateRegex(for: binding.wrappedValue)
                     persistence.committed()
                 }
+        } else if let filter = navigation.ruleFilter, visibleRules().isEmpty {
+            ContentUnavailableView(
+                "No rules for \(filter.appName)",
+                systemImage: "rectangle.on.rectangle",
+                description: Text("Press + to save one from \(filter.appName)'s focused window."))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ContentUnavailableView(
                 "No rule selected",
@@ -198,6 +239,16 @@ struct RulesTab: View {
             if lhsApp != rhsApp { return lhsApp.localizedCaseInsensitiveCompare(rhsApp) == .orderedAscending }
             return lhs.descriptiveLabel.localizedCaseInsensitiveCompare(rhs.descriptiveLabel) == .orderedAscending
         }
+    }
+
+    private func visibleRules() -> [Rule] {
+        let rules = sortedRules()
+        return navigation.ruleFilter?.visible(rules) ?? rules
+    }
+
+    private func selectWithinFilter() {
+        guard let filter = navigation.ruleFilter else { return }
+        selectedRuleID = filter.selection(current: selectedRuleID, among: filter.visible(sortedRules()))
     }
 
     private func appName(for bundleID: String) -> String {

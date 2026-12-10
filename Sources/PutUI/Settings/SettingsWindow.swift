@@ -64,8 +64,11 @@ public final class SettingsWindowController: NSObject, NSWindowDelegate {
         window.delegate = self
     }
 
-    public func show(tab: SettingsTab? = nil) {
+    /// Every open resets `ruleFilter`, so a filter from "Edit Rules for <app>"
+    /// doesn't linger into a later plain "Edit Rules..." or "Settings...".
+    public func show(tab: SettingsTab? = nil, ruleFilter: RuleAppFilter? = nil) {
         if let tab { navigation.selectedTab = tab }
+        navigation.ruleFilter = ruleFilter
         if !didReportOpen {
             lifecycle?.didOpenUserFacingWindow()
             didReportOpen = true

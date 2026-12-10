@@ -16,6 +16,9 @@ public enum SettingsTab: String, Hashable {
 @Observable
 public final class SettingsNavigation {
     public var selectedTab: SettingsTab = .general
+    /// Set when Settings opens on one app's rules; cleared by the Rules tab's
+    /// filter chip or by any open that doesn't ask for a filter.
+    public var ruleFilter: RuleAppFilter?
     public init() {}
 }
 
@@ -46,7 +49,7 @@ struct SettingsView: View {
                 .tabItem { Label("Hotkeys", systemImage: "keyboard") }
                 .tag(SettingsTab.hotkeys)
 
-            RulesTab(state: state, persister: persister, coordinator: coordinator)
+            RulesTab(state: state, persister: persister, coordinator: coordinator, navigation: navigation)
                 .tabItem { Label("Rules", systemImage: "rectangle.on.rectangle") }
                 .tag(SettingsTab.rules)
 

@@ -9,6 +9,10 @@ Changelog; versions use SemVer.
 
 ## [Unreleased]
 
+### Added
+
+- "Edit Rules for <app>..." in the menu bar menu opens the Rules tab narrowed to the app you were using, with its first rule selected. A chip shows how many of the app's rules sit in other layouts; dismiss it to list every rule again.
+
 ## [0.2.9] - 2026-12-10
 
 ### Fixed

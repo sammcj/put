@@ -14,6 +14,7 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
 
     public var openSettings: () -> Void = {}
     public var openRulesEditor: () -> Void = {}
+    public var openRulesEditorForApp: (RuleAppFilter) -> Void = { _ in }
     public var openAboutWindow: () -> Void = {}
     public var openWelcome: () -> Void = {}
     public var exportDiagnostics: () -> Void = {}
@@ -87,6 +88,7 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
 
         menu.addItem(.separator())
         menu.addItem(menuItem(title: "Edit Rules...", selector: #selector(handleEditRules), keyEquivalent: ""))
+        if let item = buildEditRulesForFrontmostApp() { menu.addItem(item) }
         menu.addItem(menuItem(title: "Settings...", selector: #selector(handleSettings), keyEquivalent: ","))
         menu.addItem(menuItem(
             title: "Export Diagnostics...",
@@ -254,7 +256,7 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
         return item
     }
 
-    private func menuItem(title: String, selector: Selector, keyEquivalent: String) -> NSMenuItem {
+    func menuItem(title: String, selector: Selector, keyEquivalent: String) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: selector, keyEquivalent: keyEquivalent)
         item.target = self
         return item
@@ -367,6 +369,35 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
     @objc
     private func handleQuit() {
         NSApplication.shared.terminate(nil)
+    }
+}
+
+// MARK: - Edit rules for the frontmost app
+
+extension MenuBarController {
+    /// "Edit Rules for <app>..." for the app the user was in when they opened
+    /// the menu. Opening a status item's menu doesn't activate Put, so the
+    /// frontmost app is still theirs. Omitted when Put itself is frontmost
+    /// (Settings open) or the app can't have rules.
+    func buildEditRulesForFrontmostApp() -> NSMenuItem? {
+        guard let app = NSWorkspace.shared.frontmostApplication,
+              app.activationPolicy == .regular,
+              app.processIdentifier != ProcessInfo.processInfo.processIdentifier,
+              let bundleID = app.bundleIdentifier
+        else { return nil }
+        let name = app.localizedName ?? bundleID
+        let item = menuItem(
+            title: "Edit Rules for \(name)...",
+            selector: #selector(handleEditRulesForApp(_:)),
+            keyEquivalent: "")
+        item.representedObject = [bundleID, name]
+        return item
+    }
+
+    @objc
+    func handleEditRulesForApp(_ sender: NSMenuItem) {
+        guard let parts = sender.representedObject as? [String], parts.count == 2 else { return }
+        openRulesEditorForApp(RuleAppFilter(bundleID: parts[0], appName: parts[1]))
     }
 }
 
