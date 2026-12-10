@@ -371,7 +371,7 @@ public final class AutoTriggerController {
         // the display it's moving onto pins to local y = 0. The display comes
         // from the engine's own decision rather than `match`, so the clamp
         // can't end up using a different display's menu-bar line.
-        let targets: [(handle: WindowHandle, frame: CGRect)] = matchingWindows.compactMap { handle in
+        let targets: [ActionCoordinator.PlannedWrite] = matchingWindows.compactMap { handle in
             guard case let .applyFrame(frame, display, _, _) = PlacementEngine.resolve(
                 rule: rule,
                 displays: displays,
@@ -385,7 +385,7 @@ public final class AutoTriggerController {
                     guard let visibleTop = DisplayProbe.visibleTopY(for: display) else { return resolved }
                     return Coordinates.clampingBelowMenuBar(resolved, visibleTopY: visibleTop)
                 })
-            return (handle, clamped)
+            return ActionCoordinator.PlannedWrite(handle: handle, frame: clamped, display: display)
         }
         guard !targets.isEmpty else { return false }
 
@@ -405,7 +405,7 @@ public final class AutoTriggerController {
     /// that only forces a size isn't repositioned on reconnect (and vice
     /// versa), and drifts feed the same minimum-size learning. Returns the
     /// failure count.
-    private func writeQueued(_ targets: [(handle: WindowHandle, frame: CGRect)], for rule: Rule) async -> Int {
+    private func writeQueued(_ targets: [ActionCoordinator.PlannedWrite], for rule: Rule) async -> Int {
         var failures = 0
         for target in targets {
             let outcome = await ActionCoordinator.executeWrite(
@@ -418,7 +418,12 @@ public final class AutoTriggerController {
                 break
             case let .drifted(driftTarget, actual, _):
                 failures += 1
-                await coordinator.learnMinimum(rule: rule, handle: target.handle, target: driftTarget, actual: actual)
+                await coordinator.learnMinimum(
+                    rule: rule,
+                    handle: target.handle,
+                    target: driftTarget,
+                    actual: actual,
+                    display: target.display)
             case .elementGone, .failed:
                 failures += 1
             }

@@ -62,6 +62,7 @@ public enum WindowProbe {
               let windowElement = axDowncast(focused, to: AXUIElement.self, ifTypeID: AXUIElementGetTypeID())
         else { return nil }
         let descriptor = describe(window: windowElement, bundleID: bundleID, pid: pid)
+        guard isPlaceable(subrole: descriptor.subrole) else { return nil }
         return WindowHandle(descriptor: descriptor, axElement: windowElement, appElement: appElement)
     }
 
@@ -108,6 +109,14 @@ public enum WindowProbe {
         return rect.width >= 80 && rect.height >= 80
     }
 
+    /// Whether a window is one Put may save or move. Finder lists its desktop
+    /// among its windows: an `AXScrollArea` spanning every display. Resizing
+    /// it does nothing useful, and the drift it reports reads as a minimum size
+    /// that then inflates every real Finder window the same rule places.
+    static func isPlaceable(subrole: String?) -> Bool {
+        subrole != "AXDesktop"
+    }
+
     // MARK: - Private
 
     private static func windows(in app: NSRunningApplication) -> [WindowHandle] {
@@ -121,8 +130,9 @@ public enum WindowProbe {
             log.debug("kAXWindowsAttribute for \(bundleID, privacy: .public) was not an array")
             return []
         }
-        return array.map { windowElement in
+        return array.compactMap { windowElement in
             let descriptor = describe(window: windowElement, bundleID: bundleID, pid: pid)
+            guard isPlaceable(subrole: descriptor.subrole) else { return nil }
             return WindowHandle(descriptor: descriptor, axElement: windowElement, appElement: appElement)
         }
     }

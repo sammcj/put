@@ -472,10 +472,9 @@ extension ActionCoordinator {
                 return
             }
             await performWrite(
-                frame: frame,
+                PlannedWrite(handle: handle, frame: frame, display: display),
                 proportional: fidelity == .proportional,
                 rule: rule,
-                handle: handle,
                 tally: &tally)
         case .skipped:
             tally.skipped += 1
@@ -492,12 +491,13 @@ extension ActionCoordinator {
     /// display) is counted whether the write lands cleanly or drifts, because
     /// it's a guess the wake-retry should re-check once displays settle.
     private func performWrite(
-        frame: CGRect,
+        _ planned: PlannedWrite,
         proportional: Bool,
         rule: Rule,
-        handle: WindowHandle,
         tally: inout RestoreTally) async
     {
+        let handle = planned.handle
+        let frame = planned.frame
         // The AX write blocks on XPC and sleeps between drift retries (up to
         // ~0.7s per window), so run it off the main actor exactly as
         // `AutoTriggerController.tryFulfil` does, then re-enter here only to
@@ -530,7 +530,7 @@ extension ActionCoordinator {
             // the next pass and only a real user move (> threshold) suppresses.
             // Learn first and record the raised target: the next pass asks for
             // that, and recording the unraised one would miss its target-match.
-            await learnMinimum(rule: rule, handle: handle, target: target, actual: actual)
+            await learnMinimum(rule: rule, handle: handle, target: target, actual: actual, display: planned.display)
             history.record(handle: handle, rule: rule, frame: respectingLearnedMinimum(frame, rule: rule))
             await logDrift(
                 error: .drifted(target: target, actual: actual, attempts: attempts),

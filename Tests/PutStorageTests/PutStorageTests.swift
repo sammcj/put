@@ -235,7 +235,7 @@ struct ConfigStoreTests {
             fileURL: fixture.url,
             fileOps: FaultyFileOps(failReplace: true, failMove: true))
         await #expect(throws: ConfigStoreError.self) {
-            try await faulty.save(self.newConfig())
+            try await faulty.save(newConfig())
         }
 
         #expect(FileManager.default.fileExists(atPath: fixture.url.path))
@@ -256,7 +256,7 @@ struct ConfigStoreTests {
             fileURL: fixture.url,
             fileOps: FaultyFileOps(failReplace: true, failMove: true, failCopy: true))
         await #expect(throws: ConfigStoreError.self) {
-            try await faulty.save(self.newConfig())
+            try await faulty.save(newConfig())
         }
 
         #expect(
@@ -281,7 +281,7 @@ struct ConfigStoreTests {
             fileURL: fixture.url,
             fileOps: FaultyFileOps(failReplace: true, failMove: true))
         await #expect(throws: ConfigStoreError.self) {
-            try await faulty.save(self.newConfig())
+            try await faulty.save(newConfig())
         }
 
         #expect(

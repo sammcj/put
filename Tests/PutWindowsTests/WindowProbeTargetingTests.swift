@@ -23,4 +23,19 @@ struct WindowProbeTargetingTests {
         #expect(!WindowProbe.isTargetable(pid: 200, policy: .accessory, bundleID: "com.example", ownPID: ownPID))
         #expect(!WindowProbe.isTargetable(pid: 200, policy: .regular, bundleID: nil, ownPID: ownPID))
     }
+
+    /// Finder lists its desktop in `kAXWindowsAttribute` as an `AXScrollArea`
+    /// spanning every display. A bundle-wide Finder rule without a role would
+    /// otherwise resize it, and the drift poisons that rule's learned minimum.
+    @Test
+    func rejectsFinderDesktop() {
+        #expect(!WindowProbe.isPlaceable(subrole: "AXDesktop"))
+    }
+
+    @Test
+    func acceptsOrdinaryWindows() {
+        #expect(WindowProbe.isPlaceable(subrole: "AXStandardWindow"))
+        #expect(WindowProbe.isPlaceable(subrole: "AXDialog"))
+        #expect(WindowProbe.isPlaceable(subrole: nil))
+    }
 }

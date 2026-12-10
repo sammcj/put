@@ -259,7 +259,7 @@ struct StoredDisplayLayoutsTests {
     }
 
     @Test
-    func unknownLayoutFormatWritesNothing() throws {
+    func unknownLayoutFormatWritesNothing() {
         let broken: Plist = ["DisplayConfig": [["UUID": Self.right.uuidString]]]
 
         #expect(throws: StoredLayoutError.unexpectedFormat) {

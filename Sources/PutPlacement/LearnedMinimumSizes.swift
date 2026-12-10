@@ -47,14 +47,24 @@ public struct LearnedMinimumSizes: Sendable, Equatable {
     /// stopped short of it. An app that ignored the write outright (Firefox
     /// after wake) leaves the size where it started, and treating that as a
     /// minimum would pin the window at whatever size it happened to have.
+    ///
+    /// Nothing is learned from a window that didn't fit on `displaySize` (the
+    /// display the write targeted) before the write. Shrinking such a window
+    /// stops at the display's edge, which is the screen's limit rather than the
+    /// app's. Finder's desktop, spanning every display, taught a full display
+    /// width as a minimum this way.
     @discardableResult
     public mutating func learn(
         ruleID: UUID,
         initial: CGSize?,
         target: CGSize,
-        actual: CGSize) -> CGSize?
+        actual: CGSize,
+        displaySize: CGSize) -> CGSize?
     {
-        guard let initial else { return nil }
+        guard let initial,
+              initial.width <= displaySize.width + Self.tolerance,
+              initial.height <= displaySize.height + Self.tolerance
+        else { return nil }
         let width = Self.floor(initial: initial.width, target: target.width, actual: actual.width)
         let height = Self.floor(initial: initial.height, target: target.height, actual: actual.height)
         guard width != nil || height != nil else { return nil }

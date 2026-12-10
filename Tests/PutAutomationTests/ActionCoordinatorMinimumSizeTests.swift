@@ -41,7 +41,8 @@ struct ActionCoordinatorMinimumSizeTests {
             rule: rule,
             handle: handle,
             target: CGRect(x: 10, y: 20, width: 500, height: 400),
-            actual: CGRect(x: 10, y: 20, width: 700, height: 400))
+            actual: CGRect(x: 10, y: 20, width: 700, height: 400),
+            display: rule.targetDisplay)
     }
 
     @Test
