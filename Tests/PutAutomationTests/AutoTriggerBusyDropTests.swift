@@ -131,7 +131,7 @@ struct AutoTriggerBusyDropTests {
         let store = try makeStore()
         let probe = TestProbe(handles: [makeHandle(bundleID: "com.example.one")], blockFirst: true)
         let coordinator = ActionCoordinator(
-            state: state, store: store, probe: probe,
+            state: state, store: store, fileLog: makeTestFileLog(), probe: probe,
             mutator: TestMutator(), gate: TestGate(trusted: true))
         let triggers = AutoTriggerController(
             state: state, coordinator: coordinator, probe: TestProbe(),
@@ -179,7 +179,7 @@ struct AutoTriggerBusyDropTests {
         let store = try makeStore()
         let probe = TestProbe(handles: [makeHandle(bundleID: "com.example.one")], blockFirst: true)
         let coordinator = ActionCoordinator(
-            state: state, store: store, probe: probe,
+            state: state, store: store, fileLog: makeTestFileLog(), probe: probe,
             mutator: TestMutator(), gate: TestGate(trusted: true))
         let triggers = AutoTriggerController(
             state: state, coordinator: coordinator, probe: TestProbe(), debounceInterval: 0)
@@ -221,7 +221,7 @@ struct AutoTriggerBusyDropTests {
         let store = try makeStore()
         let probe = TestProbe(handles: [makeHandle(bundleID: "com.example.one")])
         let coordinator = ActionCoordinator(
-            state: state, store: store, probe: probe,
+            state: state, store: store, fileLog: makeTestFileLog(), probe: probe,
             mutator: TestMutator(), gate: TestGate(trusted: true))
         let triggers = AutoTriggerController(
             state: state, coordinator: coordinator, probe: TestProbe(), debounceInterval: 0)
@@ -264,7 +264,7 @@ struct AutoTriggerBusyDropTests {
         // to simulate the user switching layouts while it runs.
         let probe = TestProbe(handles: [makeHandle(bundleID: "com.example.one")], blockFirst: true)
         let coordinator = ActionCoordinator(
-            state: state, store: store, probe: probe,
+            state: state, store: store, fileLog: makeTestFileLog(), probe: probe,
             mutator: TestMutator(), gate: TestGate(trusted: true))
         let triggers = AutoTriggerController(
             state: state, coordinator: coordinator, probe: TestProbe(), debounceInterval: 0)
@@ -305,7 +305,7 @@ struct AutoTriggerBusyDropTests {
         let store = try makeStore()
         let probe = TestProbe(handles: [makeHandle(bundleID: "com.example.one")], blockFirst: true)
         let coordinator = ActionCoordinator(
-            state: state, store: store, probe: probe,
+            state: state, store: store, fileLog: makeTestFileLog(), probe: probe,
             mutator: TestMutator(), gate: TestGate(trusted: true))
         let cap = 3
         let triggers = AutoTriggerController(

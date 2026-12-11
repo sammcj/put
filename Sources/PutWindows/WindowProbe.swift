@@ -117,6 +117,21 @@ public enum WindowProbe {
         subrole != "AXDesktop"
     }
 
+    /// Whether a newly opened window gets placed. Only standard windows:
+    /// sheets, panels and popovers also arrive as created windows, and placing
+    /// those would fling an app's dialogs to wherever its rule says.
+    static func isNewWindowCandidate(subrole: String?) -> Bool {
+        subrole == "AXStandardWindow"
+    }
+
+    /// A handle for a window `WindowCreationObserver` saw open, or nil when it
+    /// isn't a standard window. Reads AX attributes synchronously.
+    static func handle(forCreatedWindow window: AXUIElement, pid: pid_t, bundleID: String) -> WindowHandle? {
+        let descriptor = describe(window: window, bundleID: bundleID, pid: pid)
+        guard isNewWindowCandidate(subrole: descriptor.subrole) else { return nil }
+        return WindowHandle(descriptor: descriptor, axElement: window, appElement: AXUIElementCreateApplication(pid))
+    }
+
     // MARK: - Private
 
     private static func windows(in app: NSRunningApplication) -> [WindowHandle] {

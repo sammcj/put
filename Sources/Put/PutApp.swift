@@ -31,6 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, AppWindowLifecycle {
     private var onboardingWindow: OnboardingWizardController?
     private var persister: ConfigPersister!
     private var autoTriggers: AutoTriggerController!
+    private var newWindowPlacer: NewWindowPlacer!
     private var layoutHotkeys: LayoutHotkeys!
     private var loginItem: LoginItemController!
     private var activationHistory: ActivationHistory!
@@ -193,9 +194,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, AppWindowLifecycle {
             missionControl: missionControl)
         persister = ConfigPersister(state: state, store: store)
         loginItem = LoginItemController()
-        autoTriggers = AutoTriggerController(state: state, coordinator: coordinator)
-        autoTriggers.onActivateLayout = { [weak self] in self?.activateLayoutFromTrigger(id: $0) }
-        autoTriggers.start()
+        startAutomaticTriggers()
 
         wireHotkeys()
         wireMenuBar()
@@ -305,6 +304,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, AppWindowLifecycle {
         layoutHotkeys?.removeAll()
         layoutObservationTask?.cancel()
         autoTriggers?.stop()
+        newWindowPlacer?.stop()
         loginItem?.stop()
         activationHistory?.stop()
         missionControl?.stop()
@@ -413,6 +413,14 @@ extension AppDelegate {
                 onImportSettings: { [weak self] in self?.importSettings() })
         }
         settingsWindow?.show(tab: tab, ruleFilter: ruleFilter)
+    }
+
+    private func startAutomaticTriggers() {
+        autoTriggers = AutoTriggerController(state: state, coordinator: coordinator)
+        autoTriggers.onActivateLayout = { [weak self] in self?.activateLayoutFromTrigger(id: $0) }
+        autoTriggers.start()
+        newWindowPlacer = NewWindowPlacer(state: state, coordinator: coordinator)
+        newWindowPlacer.start()
     }
 
     private func showRulesEditor() {

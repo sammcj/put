@@ -59,6 +59,7 @@ struct ActionCoordinatorTests {
         ActionCoordinator(
             state: state,
             store: store,
+            fileLog: makeTestFileLog(),
             probe: probe,
             mutator: mutator,
             gate: StubAccessibilityGate(trusted: trusted),
@@ -385,6 +386,7 @@ struct ActionCoordinatorSizeOnlyTests {
         let coordinator = ActionCoordinator(
             state: state,
             store: store,
+            fileLog: makeTestFileLog(),
             probe: StubWindowProbe(handles: [handle]),
             mutator: mutator,
             gate: StubAccessibilityGate())
@@ -412,6 +414,7 @@ struct ActionCoordinatorSizeOnlyTests {
         let coordinator = ActionCoordinator(
             state: state,
             store: store,
+            fileLog: makeTestFileLog(),
             probe: StubWindowProbe(handles: [handle]),
             mutator: mutator,
             gate: StubAccessibilityGate())
@@ -446,6 +449,7 @@ struct ActionCoordinatorSizeOnlyTests {
         let coordinator = ActionCoordinator(
             state: state,
             store: store,
+            fileLog: makeTestFileLog(),
             probe: StubWindowProbe(handles: [handle]),
             mutator: mutator,
             gate: StubAccessibilityGate())
@@ -492,6 +496,7 @@ struct ActionCoordinatorSizeOnlyTests {
         let coordinator = ActionCoordinator(
             state: state,
             store: store,
+            fileLog: makeTestFileLog(),
             probe: StubWindowProbe(handles: [handle]),
             mutator: mutator,
             gate: StubAccessibilityGate())
@@ -531,6 +536,7 @@ struct ActionCoordinatorSizeOnlyTests {
         let coordinator = ActionCoordinator(
             state: state,
             store: store,
+            fileLog: makeTestFileLog(),
             probe: StubWindowProbe(handles: [handle]),
             mutator: RecordingWindowMutator(),
             gate: StubAccessibilityGate())

@@ -53,7 +53,7 @@ public final class ActionCoordinator {
     public init(
         state: AppState,
         store: ConfigStore,
-        fileLog: FileLog = FileLog(),
+        fileLog: FileLog,
         probe: any WindowProbing = DefaultWindowProbe(),
         mutator: any WindowMutating = DefaultWindowMutator(),
         gate: any AccessibilityGateProviding = DefaultAccessibilityGate(),
@@ -566,7 +566,7 @@ extension ActionCoordinator {
     {
         await Task.detached(priority: .userInitiated) { () -> WriteOutcome in
             do {
-                switch write {
+                switch write.performed(target: frame, current: handle.descriptor.frame) {
                 case .frame:
                     try mutator.setFrame(handle, to: frame)
                 case .size:

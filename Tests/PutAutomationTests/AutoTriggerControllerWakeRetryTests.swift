@@ -70,6 +70,7 @@ struct AutoTriggerControllerWakeRetryTests {
         let coordinator = ActionCoordinator(
             state: state,
             store: store,
+            fileLog: makeTestFileLog(),
             probe: probe,
             mutator: RecordingWindowMutator(),
             gate: StubAccessibilityGate())
@@ -120,6 +121,7 @@ struct AutoTriggerControllerWakeRetryTests {
         let coordinator = ActionCoordinator(
             state: state,
             store: store,
+            fileLog: makeTestFileLog(),
             probe: probe,
             mutator: RecordingWindowMutator(),
             gate: StubAccessibilityGate())
@@ -159,6 +161,7 @@ struct AutoTriggerControllerWakeRetryTests {
         let coordinator = ActionCoordinator(
             state: state,
             store: store,
+            fileLog: makeTestFileLog(),
             probe: probe,
             mutator: RecordingWindowMutator(),
             gate: StubAccessibilityGate())
@@ -255,6 +258,7 @@ struct AutoTriggerControllerWakeRetryTests {
         let coordinator = ActionCoordinator(
             state: state,
             store: store,
+            fileLog: makeTestFileLog(),
             probe: probe,
             mutator: RecordingWindowMutator(),
             gate: StubAccessibilityGate())

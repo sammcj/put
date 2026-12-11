@@ -77,6 +77,7 @@ struct GeneralTab: View {
                     set: { state.config.autoTriggers.onWake = $0
                         persister.scheduleWrite()
                     }))
+                NewWindowAppsRow(state: state, persister: persister)
             }
 
             Section {

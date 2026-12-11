@@ -103,3 +103,12 @@ public func makeDisplayFingerprint(
         isPrimary: isPrimary,
         localizedName: localizedName)
 }
+
+/// A `FileLog` writing to a fresh temporary file. `ActionCoordinator` takes
+/// its log without a default so tests can't fall back to the user's real
+/// `~/Library/Logs/Put/put.log`.
+public func makeTestFileLog() -> FileLog {
+    FileLog(fileURL: FileManager.default.temporaryDirectory
+        .appendingPathComponent("put-test-\(UUID().uuidString)")
+        .appendingPathComponent("put.log"))
+}

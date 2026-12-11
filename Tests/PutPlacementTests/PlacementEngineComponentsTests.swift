@@ -232,24 +232,45 @@ struct PlacementEngineComponentsTests {
 
     // MARK: - Unchanged shapes
 
-    @Test
-    func sizeOnlyStillResolvesTheSavedFrame() {
-        // Only the size is written, so the origin the engine returns is the
-        // saved one and the window doesn't move.
+    private func sizeOnlyFrame(current: CGRect?) -> (CGRect, DisplayFingerprint)? {
         let testRule = rule(
             onDisplay: external,
             localFrame: CGRect(x: 100, y: 50, width: 900, height: 700),
             components: .sizeOnly)
-
-        guard case let .applyFrame(frame, _, _, _) = PlacementEngine.resolve(
+        guard case let .applyFrame(frame, display, _, _) = PlacementEngine.resolve(
             rule: testRule,
             displays: [laptop, external],
-            currentFrame: CGRect(x: 400, y: 200, width: 600, height: 400))
-        else {
-            Issue.record("Expected applyFrame")
-            return
-        }
+            currentFrame: current)
+        else { return nil }
+        return (frame, display)
+    }
+
+    @Test
+    func sizeOnlyKeepsTheWindowsOrigin() throws {
+        let (frame, display) = try #require(sizeOnlyFrame(current: CGRect(x: 400, y: 200, width: 600, height: 400)))
+        #expect(frame == CGRect(x: 400, y: 200, width: 900, height: 700))
+        // Resolved against the display the window is on, not the rule's.
+        #expect(display == laptop)
+    }
+
+    @Test
+    func sizeOnlySlidesAWindowNearTheBottomEdgeSoTheSizeFits() throws {
+        // At y = 700 a 700-tall window would end 400 points below the laptop's
+        // bottom edge, and the app would cut its height short there.
+        let (frame, _) = try #require(sizeOnlyFrame(current: CGRect(x: 400, y: 700, width: 600, height: 200)))
+        #expect(frame == CGRect(x: 400, y: 300, width: 900, height: 700))
+    }
+
+    @Test
+    func sizeOnlyWithoutALiveWindowResolvesTheSavedFrame() throws {
+        let (frame, _) = try #require(sizeOnlyFrame(current: nil))
         #expect(frame == CGRect(x: 1700, y: 50, width: 900, height: 700))
+    }
+
+    @Test
+    func sizeOnlyLeavesAWindowOnNoDisplayWhereItIs() throws {
+        let (frame, _) = try #require(sizeOnlyFrame(current: CGRect(x: -5000, y: 200, width: 600, height: 400)))
+        #expect(frame == CGRect(x: -5000, y: 200, width: 900, height: 700))
     }
 
     @Test

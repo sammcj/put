@@ -12,6 +12,11 @@ Changelog; versions use SemVer.
 ### Added
 
 - "Edit Rules for <app>..." in the menu bar menu opens the Rules tab narrowed to the app you were using, with its first rule selected. A chip shows how many of the app's rules sit in other layouts; dismiss it to list every rule again.
+- New windows can be placed as they open, for apps listed under Settings → General → "On new window". Finder is listed by default, since it never relaunches and so never triggered the app-launch restore. Only standard windows are placed, and only by rules with automatic placement on.
+
+### Fixed
+
+- Size-only restores needed two presses for a window near the bottom or right edge of its display. The app cut the new size short at the edge. Put now slides the window just far enough for the saved size to fit.
 
 ## [0.2.9] - 2026-12-10
 

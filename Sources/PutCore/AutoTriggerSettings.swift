@@ -17,18 +17,27 @@ public struct AutoTriggerSettings: Codable, Hashable, Sendable {
     /// behaviour). See `PlacementHistory.shouldSkipReplay` for the rule.
     public var respectManualMoves: Bool
 
+    /// Apps whose new windows are placed as they open, for apps that stay
+    /// running and open more windows (app launch covers the rest). Each listed
+    /// app is watched for new windows, so the list stays opt-in; empty turns
+    /// the trigger off.
+    public var newWindowBundleIDs: [String]
+    public static let defaultNewWindowBundleIDs = ["com.apple.finder"]
+
     public init(
         onDisplayChange: Bool = true,
         onAppLaunch: Bool = true,
         onWake: Bool = true,
         onPutLaunch: Bool = true,
-        respectManualMoves: Bool = true)
+        respectManualMoves: Bool = true,
+        newWindowBundleIDs: [String] = AutoTriggerSettings.defaultNewWindowBundleIDs)
     {
         self.onDisplayChange = onDisplayChange
         self.onAppLaunch = onAppLaunch
         self.onWake = onWake
         self.onPutLaunch = onPutLaunch
         self.respectManualMoves = respectManualMoves
+        self.newWindowBundleIDs = newWindowBundleIDs
     }
 
     /// Decode legacy configs that predate `onPutLaunch` / `respectManualMoves`.
@@ -40,5 +49,7 @@ public struct AutoTriggerSettings: Codable, Hashable, Sendable {
         onWake = try container.decodeIfPresent(Bool.self, forKey: .onWake) ?? true
         onPutLaunch = try container.decodeIfPresent(Bool.self, forKey: .onPutLaunch) ?? true
         respectManualMoves = try container.decodeIfPresent(Bool.self, forKey: .respectManualMoves) ?? true
+        newWindowBundleIDs = try container.decodeIfPresent([String].self, forKey: .newWindowBundleIDs)
+            ?? Self.defaultNewWindowBundleIDs
     }
 }

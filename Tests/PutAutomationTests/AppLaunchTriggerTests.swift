@@ -189,6 +189,7 @@ struct AppLaunchTriggerTests {
         let coordinator = ActionCoordinator(
             state: state,
             store: store,
+            fileLog: makeTestFileLog(),
             probe: probe,
             mutator: RecordingWindowMutator(),
             gate: StubAccessibilityGate(trusted: true))

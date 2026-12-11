@@ -55,6 +55,7 @@ struct ActionCoordinatorRestoreTests {
         ActionCoordinator(
             state: state,
             store: store,
+            fileLog: makeTestFileLog(),
             probe: probe,
             mutator: mutator,
             gate: StubAccessibilityGate(trusted: trusted),

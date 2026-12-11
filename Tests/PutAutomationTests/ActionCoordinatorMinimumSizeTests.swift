@@ -15,6 +15,7 @@ struct ActionCoordinatorMinimumSizeTests {
         try ActionCoordinator(
             state: AppState(config: .bootstrap()),
             store: makeTempStore(prefix: "put-minsize").store,
+            fileLog: makeTestFileLog(),
             probe: StubWindowProbe(),
             mutator: RecordingWindowMutator(),
             gate: StubAccessibilityGate(trusted: true))

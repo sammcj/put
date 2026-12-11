@@ -109,4 +109,14 @@ public enum RestoreWrite: Sendable, Hashable {
     case position
     /// Nothing to write.
     case nothing
+
+    /// The write to perform for `target` against the window's `current`
+    /// frame. A size-only target normally keeps the window's origin; when the
+    /// engine slid it so the new size fits on the window's display, the size
+    /// alone would leave the app to cut the window short at the display's
+    /// edge, so the position goes with it.
+    public func performed(target: CGRect, current: CGRect) -> RestoreWrite {
+        guard self == .size, target.origin != current.origin else { return self }
+        return .frame
+    }
 }

@@ -119,8 +119,9 @@ public enum PlacementEngine {
     ///   saved size if size is on and the window's current size if not.
     /// - Display without a saved position: keep where the window sits relative
     ///   to the display it came from, at the saved size if size is on.
-    /// - Neither: only the size is written, so the window stays put and the
-    ///   saved frame carries the size.
+    /// - Neither: only the size is written, so the window keeps its origin,
+    ///   slid only as far as it takes for the saved size to fit on the display
+    ///   it's on. Without a live window the saved frame carries the size.
     private static func decide(
         rule: Rule,
         on resolution: Resolution,
@@ -154,7 +155,35 @@ public enum PlacementEngine {
             return apply(moved)
         }
 
-        return apply(saved)
+        return sizedInPlace(saved, on: resolution, currentFrame: currentFrame, displays: displays)
+    }
+
+    /// Target for a size-only rule: the window's current origin at `size`,
+    /// slid back onto the display it's on if the new size would run off an
+    /// edge. Apps clamp a window to the display's bounds, so a size write at
+    /// the old origin near the bottom edge came back short and only landed on
+    /// a second press, once the first had pushed the window up. Resolved
+    /// against the window's own display, which is the one whose edges matter.
+    /// Without a live window (a UI preview) the saved frame stands in; a
+    /// window that overlaps no display keeps its origin.
+    private static func sizedInPlace(
+        _ saved: CGRect,
+        on resolution: Resolution,
+        currentFrame: CGRect?,
+        displays: [DisplayFingerprint]) -> PlacementDecision
+    {
+        func apply(_ frame: CGRect, on display: DisplayFingerprint) -> PlacementDecision {
+            .applyFrame(frame, on: display, quality: resolution.quality, fidelity: resolution.fidelity)
+        }
+        guard let currentFrame else { return apply(saved, on: resolution.target) }
+        guard let source = Coordinates.displayContaining(currentFrame, among: displays),
+              overlaps(currentFrame, source)
+        else {
+            return apply(CGRect(origin: currentFrame.origin, size: saved.size), on: resolution.target)
+        }
+        return apply(
+            Coordinates.moving(currentFrame, onto: source, from: source, resizedTo: saved.size),
+            on: source)
     }
 
     /// The rule's target display isn't connected; apply its

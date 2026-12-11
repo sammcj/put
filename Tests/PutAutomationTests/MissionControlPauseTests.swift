@@ -18,6 +18,7 @@ struct MissionControlPauseTests {
         try ActionCoordinator(
             state: AppState(config: config),
             store: makeTempStore(prefix: "put-mission-control").store,
+            fileLog: makeTestFileLog(),
             probe: probe,
             mutator: RecordingWindowMutator(),
             gate: StubAccessibilityGate(trusted: true),

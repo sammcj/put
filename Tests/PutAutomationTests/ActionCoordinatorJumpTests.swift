@@ -63,6 +63,7 @@ struct ActionCoordinatorJumpTests {
         let coordinator = try ActionCoordinator(
             state: state,
             store: makeStore(),
+            fileLog: makeTestFileLog(),
             probe: probe,
             mutator: mutator,
             gate: StubAccessibilityGate(trusted: trusted))

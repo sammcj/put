@@ -112,6 +112,7 @@ struct ActionCoordinatorThreadingTests {
         let coordinator = ActionCoordinator(
             state: state,
             store: store,
+            fileLog: makeTestFileLog(),
             probe: StubWindowProbe(handles: [handleA, handleB]),
             mutator: mutator,
             gate: StubAccessibilityGate())

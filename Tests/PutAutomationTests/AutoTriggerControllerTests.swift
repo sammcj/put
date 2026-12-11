@@ -29,6 +29,7 @@ struct AutoTriggerControllerTests {
         let coordinator = ActionCoordinator(
             state: state,
             store: store,
+            fileLog: makeTestFileLog(),
             probe: probe,
             mutator: RecordingWindowMutator(),
             gate: StubAccessibilityGate(trusted: false))
@@ -66,6 +67,7 @@ struct AutoTriggerControllerTests {
         let coordinator = ActionCoordinator(
             state: state,
             store: store,
+            fileLog: makeTestFileLog(),
             probe: probe,
             mutator: RecordingWindowMutator(),
             gate: StubAccessibilityGate(trusted: true))
@@ -103,6 +105,7 @@ struct AutoTriggerControllerTests {
         let coordinator = ActionCoordinator(
             state: state,
             store: store,
+            fileLog: makeTestFileLog(),
             probe: probe,
             mutator: RecordingWindowMutator(),
             gate: StubAccessibilityGate(trusted: true))
@@ -149,6 +152,7 @@ struct AutoTriggerControllerTests {
         let coordinator = ActionCoordinator(
             state: state,
             store: store,
+            fileLog: makeTestFileLog(),
             probe: probe,
             mutator: mutator,
             gate: StubAccessibilityGate(trusted: true))
